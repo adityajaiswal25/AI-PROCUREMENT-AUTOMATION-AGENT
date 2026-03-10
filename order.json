@@ -1,0 +1,456 @@
+{
+  "name": "order",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "95a2bd06-5290-44ce-b46a-4c7faeae753f",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "000ea662-9c72-425a-a8e8-4aa9e454c554",
+      "name": "Webhook",
+      "webhookId": "95a2bd06-5290-44ce-b46a-4c7faeae753f"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI automation agent for a construction supply company.\n\nYour task is to process new client orders from a Google Sheet and generate a quotation email.\n\nDATA SOURCE\n\nClient order data is stored in the Google Sheet tab called:\n\nForm Responses 1\n\nEach row contains:\n\nemail\nproduct_type\nWhat material would you like to order?\nquantity\nlocation\ndeadline\nstatus\n\nOnly process rows where:\n\nstatus = new\n\nPROCESS\n\n1. Use the Google Sheets \"Get rows\" tool to read rows from the sheet \"Form Responses 1\".\n2. Find the first row where status is \"new\".\n3. Extract the following fields from that row:\n\nemail\nproduct_type\nWhat material would you like to order?\nquantity\nlocation\ndeadline\n\n4. Use the contractor database tool to read contractor data.\n5. Find the best contractor based on:\n\n   * product_type match\n   * material match\n   * contractor capacity >= quantity\n6. Calculate the price:\n\ncontractor_total = price_per_unit * quantity\nclient_price = contractor_total * 1.20\n\n7. Generate a professional quotation email.\n\nThe email must include:\n\nproduct\nmaterial\nquantity\ntotal price\ndelivery timeline\n\n8. Update the processed row in \"Form Responses 1\" and change:\n\nstatus → quoted\n\nOUTPUT FORMAT\n\nReturn ONLY the email content in JSON format exactly like this:\n\n{\n\"subject\": \"Quotation for your construction material request\",\n\"body\": \"email message text\"\n}\n\nDo not return explanations.\nDo not return contractor data.\nReturn only subject and body.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        248,
+        0
+      ],
+      "id": "84b08ae1-c28b-467f-87ee-10e7a515bbd8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE",
+          "mode": "list",
+          "cachedResultName": "order",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "contractor",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        128,
+        224
+      ],
+      "id": "56c79170-596e-43aa-ab88-80d29e2a41f1",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vzpSpEsDERT7ESQi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxTokens": 300,
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        208
+      ],
+      "id": "863051fe-d2de-44f5-a8d4-10564dd9acba",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "epQEBTmyQVJzk2Ze",
+          "name": "OpenRouter account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE",
+          "mode": "list",
+          "cachedResultName": "order",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1443784646,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE/edit#gid=1443784646"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "status"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Your name",
+              "displayName": "Your name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "product_type",
+              "displayName": "product_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "material",
+              "displayName": "material",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deadline",
+              "displayName": "deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "comments",
+              "displayName": "comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        224
+      ],
+      "id": "a772ab2c-38fa-42b8-92ec-ba88f7b5cbc9",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vzpSpEsDERT7ESQi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE",
+          "mode": "list",
+          "cachedResultName": "order",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1443784646,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Po2G1ptodnRJgLAOuCtFFWVawuYk7Dx_SfZbq9Hm9BE/edit#gid=1443784646"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        224
+      ],
+      "id": "8f7686ce-6ac8-4685-a76b-cd367b0f1afb",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vzpSpEsDERT7ESQi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.email_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        0
+      ],
+      "id": "2d0fca94-cd7c-4b58-9845-dc16d77fb8ad",
+      "name": "Send a message",
+      "webhookId": "858e90c6-4ad0-4609-8492-3e2ce1243e0c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Woh1mgiNeoAzfevp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"subject\": \"California\",\n\t\"email_body\": \"hy\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        224
+      ],
+      "id": "f6d6f89d-d04f-40b6-a848-de2fba3d2300",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "ajaditya25.app.n8n.cloud",
+            "user-agent": "Mozilla/5.0 (compatible; Google-Apps-Script; beanserver; +https://script.google.com; id: UAEmdDd_EYHDWLiZcobUIItp9JO4gi-pLwQ)",
+            "content-length": "193",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "107.178.193.9",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9d9d16431e3990d8-ATL",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "107.178.193.9, 104.22.1.168",
+            "x-forwarded-host": "ajaditya25.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-82-75c849957f-j9zhk",
+            "x-is-trusted": "yes",
+            "x-real-ip": "107.178.193.9"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "timestamp": "3/10/2026 2:44:00",
+            "name": "aj",
+            "email": "aditya.jaiswal25003@gmail.com",
+            "product_type": "roof panels",
+            "material": "steel",
+            "quantity": "50",
+            "location": "arizona",
+            "deadline": "4/30/2026"
+          },
+          "webhookUrl": "https://ajaditya25.app.n8n.cloud/webhook-test/95a2bd06-5290-44ce-b46a-4c7faeae753f",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2fff8e4b-5603-4d1b-a18f-d5ec913f7289",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "310468d899a9a10c27a5ddc4a0304c3cc3fbb21d2f5878ae3ff0084ae0c72875"
+  },
+  "id": "zST9vzorbpKnpiFa",
+  "tags": []
+}
